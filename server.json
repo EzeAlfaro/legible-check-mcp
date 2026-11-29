@@ -1,8 +1,8 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.EzeAlfaro/legible-check",
-  "description": "On-chain RPC data for AI agents: block, gas, balance, tokens, receipts, decode. x402 USDC.",
-  "version": "1.0.1",
+  "description": "DeFi verdicts, token risk, EVM data, web-to-Markdown and AI tools; free API key or x402 USDC.",
+  "version": "1.2.0",
   "repository": {
     "url": "https://github.com/EzeAlfaro/legible-check-mcp",
     "source": "github"

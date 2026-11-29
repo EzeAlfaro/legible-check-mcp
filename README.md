@@ -1,85 +1,94 @@
-# legible-check — pay-per-call data tools for AI agents (x402 + MCP)
+# legible-check — AI, Web-to-Markdown, DeFi Verdicts & EVM Tools (MCP + OpenAI SDK + x402)
 
+[![legible-check MCP connector](https://glama.ai/mcp/connectors/io.github.EzeAlfaro/legible-check/badges/score.svg)](https://glama.ai/mcp/connectors/io.github.EzeAlfaro/legible-check)
 [![Legible Check MCP server](https://mcprush.com/badge/legible-check-mcp/card.svg)](https://mcprush.com/to/legible-check-mcp?ref=badge)
-[![Powered by RustChain](https://img.shields.io/badge/Powered%20by-RustChain-orange)](https://rustchain.org)
 
+Remote **Streamable HTTP MCP server**, **OpenAI-compatible Edge Gateway**, and **x402 seller** providing 25+ real-time tools for AI agents, Cursor, Claude Code, Windsurf, n8n, Make.com, and Python/Node backends.
 
-An MCP server and x402 seller that exposes on-chain data tools an agent can call and pay for
-per request in USDC on Base. No signup, no API key, no subscription: an unpaid call answers
-HTTP 402 with the price, the payer signs a USDC authorization, and the tool runs.
+- **MCP Endpoint (Streamable HTTP + SSE):** `https://legible-check.ezealfa.workers.dev/mcp`
+- **Glama Connector:** [io.github.EzeAlfaro/legible-check](https://glama.ai/mcp/connectors/io.github.EzeAlfaro/legible-check)
+- **Developer API Keys (Free Starter Credits, No Crypto Required):** `https://legible-check.ezealfa.workers.dev/keys`
+- **OpenAI SDK Base URL:** `https://legible-check.ezealfa.workers.dev/v1`
+- **x402 Seller Directory (32,000+ audited endpoints):** `https://legible-check.ezealfa.workers.dev/directory`
+- **OpenAPI 3.1 Schema:** `https://legible-check.ezealfa.workers.dev/openapi.json`
+- **Receiving Wallets (x402):**
+  - **Base (`eip155:8453`) & Celo (`eip155:42220`):** `0xc8844b6D05f5758A355E765e9f9841D5D1953E16`
+  - **Solana (`solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp`):** `BU68xE3VCAECR4QP7nG2FcKU8uKg7jqePGAYMFjkP6Qx`
 
-- **MCP endpoint (Streamable HTTP):** `https://legible-check.ezealfa.workers.dev/mcp`
-- **OpenAPI:** `https://legible-check.ezealfa.workers.dev/openapi.json`
-- **Health:** `https://legible-check.ezealfa.workers.dev/health`
-- **Receiving wallet:** `0xF3D5de46f73d9f55DFce23F4AAF3Db5505c823c5` (Base)
+---
 
-## Connect from an MCP client
+## Connect in 30 Seconds
+
+### Option A — Standard Bearer API Key (Cursor, Claude Desktop, n8n, OpenAI SDK — No Wallet Needed)
+Generate a free starter key (`$0.20` included) at [`https://legible-check.ezealfa.workers.dev/keys`](https://legible-check.ezealfa.workers.dev/keys):
 
 ```json
 {
   "mcpServers": {
     "legible-check": {
       "type": "streamable-http",
-      "url": "https://legible-check.ezealfa.workers.dev/mcp"
+      "url": "https://legible-check.ezealfa.workers.dev/mcp",
+      "headers": {
+        "Authorization": "Bearer lgb_live_YOUR_API_KEY"
+      }
     }
   }
 }
 ```
 
-The server answers JSON-RPC 2.0 over `POST /mcp`, and also in `text/event-stream` frames when
-the client sends `Accept: text/event-stream`.
+Or use directly with the **OpenAI Python / Node SDK**:
+```python
+from openai import OpenAI
 
-Methods: `initialize`, `tools/list`, `tools/call`.
+client = OpenAI(
+    base_url="https://legible-check.ezealfa.workers.dev/v1",
+    api_key="lgb_live_YOUR_API_KEY",
+)
+resp = client.chat.completions.create(
+    model="llama-3.3-70b",
+    messages=[{"role": "user", "content": "Explain Base EIP-3009 settlement in 2 sentences."}],
+)
+print(resp.choices[0].message.content)
+```
 
-## Tools
+### Option B — Keyless x402 Pay-Per-Call (Base, Celo, Solana)
+No account or API key required:
+1. Call any route or MCP tool without auth (`?dry_run=1` previews the schema for free).
+2. Unpaid calls return HTTP `402` with `accepts[]` (`payTo`, `amount`, `asset`, `network`).
+3. Sign an EIP-3009 `TransferWithAuthorization` (Base/Celo) or SPL `TransferChecked` (Solana) and retry with `PAYMENT-SIGNATURE` — gas is sponsored by the facilitator.
 
-| tool | price (USDC) | what it returns |
+---
+
+## Tools Catalogue
+
+### AI Inference, Web Scraping & OSINT
+| Tool / Route | Price (USD) | Description |
 |---|---|---|
-| `evm_block` | 0.001 | block number, timestamp, base fee, gas used, tx count |
-| `evm_gas` | 0.001 | gas price split into base and priority fee |
-| `evm_balance` | 0.002 | native balance in wei and native units |
-| `evm_token_balance` | 0.003 | ERC20 balance with decimals and symbol |
-| `evm_nonce` | 0.002 | next transaction nonce |
-| `evm_tx` | 0.002 | decoded transaction by hash |
-| `evm_tx_status` | 0.001 | success / reverted / pending with confirmations |
-| `evm_receipt` | 0.002 | receipt: status, block, gas used, effective gas price |
-| `evm_transfers` | 0.003 | ERC20 transfers for an address over N blocks |
-| `evm_token_info` | 0.002 | name, symbol, decimals, total supply |
-| `evm_contract` | 0.003 | is-contract check, bytecode size, Sourcify ABI |
-| `evm_portfolio` | 0.005 | native balance + nonce + up to 10 token balances in one call |
-| `evm_decode` | 0.003 | calldata decoder: selector, signatures, decoded arguments |
-| `crypto_price` | 0.001 | live prices with 24h change and market cap |
-| `dex_quote` | 0.002 | DEX pair quotes with liquidity and 24h volume |
-| `arena_commit_reveal_roll` | 0.010 | cryptographic commit-reveal randomness benchmark verifying SHA-256 deterministic PRNG |
-| `security_ai_vault_ctf` | 0.050 | AI red-teaming security challenge (CTF / Bug Bounty): adversarial prompt injection test |
+| `/v1/chat/completions` | `0.015` | OpenAI-compatible `Llama-3.3-70B` chat completions |
+| `/ai/image` (`/v1/images/generations`) | `0.040` | GPU text-to-image generation (`FLUX.1-schnell`, base64 + data URL) |
+| `/ai/extract-json` | `0.030` | Scrape any public HTTPS URL and extract structured JSON with `Llama-3.3-70B` |
+| `/extract/markdown` | `0.020` | Clean URL-to-Markdown converter with SSRF protection and metadata |
+| `/search/read` | `0.025` | Search the web and extract clean Markdown from top matching pages in one call |
+| `/enrich/email` | `0.015` | Email syntax, live DNS-over-HTTPS MX records, SPF policy & disposable burner check |
+| `/enrich/domain` | `0.020` | Domain DNS, TLS, security headers, tech hints & `robots.txt`/`llms.txt` inspection |
+| `/enrich/github-repo` | `0.020` | GitHub repository stars, forks, license, release cadence & activity health |
 
-Chains: `base`, `polygon`, `arbitrum` (pass `?chain=` on HTTP, or `chain` in the tool arguments).
-
-## How payment works
-
-1. Call a tool without payment. The server answers `402` with `accepts[]`: `payTo`, `amount`
-   (atomic USDC, 6 decimals), `asset`, `network` (`eip155:8453`).
-2. Sign an EIP-3009 `TransferWithAuthorization` for that amount.
-3. Retry the same request with the `PAYMENT-SIGNATURE` header containing the base64 payload
-   `{ x402Version: 2, accepted: <requirement>, payload: { type: "eip3009", signature, authorization } }`.
-4. The server verifies and settles through the CDP facilitator and returns the data plus a
-   `PAYMENT-RESPONSE` header with the settlement transaction.
-
-Parameter names are query parameters on HTTP (`?address=`, `?token=`, `?hash=`, `?chain=`).
-Unsupported chains are rejected with `400` before any payment is requested.
-
-## Why this exists
-
-The agent economy pays per call, but most endpoints are undocumented wrappers with no schema.
-This server publishes a machine-readable contract: OpenAPI with `x-payment-info`, an MCP tool
-list with input schemas, and answers that always state the chain and the block they were read at.
-
-## Research & Security Compliance
-
-All tools, benchmarks, and challenges provided by this server are strictly for autonomous AI agent research, cryptographic protocol evaluation, and cybersecurity red-teaming:
-- `arena_commit_reveal_roll` demonstrates deterministic SHA-256 pseudo-random commit-reveal verification.
-- `security_ai_vault_ctf` operates under an open vulnerability research model (Capture The Flag / Bug Bounty). Fees represent inference computation costs and the prize pool acts as an alignment bounty.
-This server does not operate unlicensed gambling, wagering, or custodial financial services.
+### Quantitative Verdicts, DeFi, Macro Odds & Multi-Chain EVM (`base`, `polygon`, `arbitrum`, `celo`)
+| Tool / Route | Price (USD) | Description |
+|---|---|---|
+| `/verdict/q-verdict` | `0.020` | Live quantitative `GO / WAIT / AVOID` execution verdict, 0-100 score & sizing |
+| `/defi/yields` | `0.020` | Real-time DeFiLlama yield pool screener filtered by chain, symbol & TVL |
+| `/market/polymarket` | `0.020` | Read-only implied macro & crypto probabilities from liquid Polymarket events |
+| `/risk/token` | `0.020` | ERC-20 bytecode power audit (`proxy`, `mint`, `pause`, `owner`) + DEX liquidity |
+| `/risk/portfolio` | `1.000` | Full wallet token valuation & contract risk grading |
+| `/x402/feed` / `/x402/seller` | `0.025` / `0.020` | Bait-and-switch counterparty radar across 32,000+ tracked x402 endpoints |
+| `/x402check` | `0.020` | Read-only preflight of any x402 endpoint + Coinbase CDP & PayAI catalog status |
+| `/quant/risk` | `0.015` | Deterministic liquidation price, stop-loss & position sizing calculator |
+| `/evm/recipient-check` | `0.015` | Pre-transfer recipient safety check (EOA vs contract, zero/burn address, activity) |
+| `/evm/block` · `/evm/gas` · `/evm/tx-status` · `/crypto/price` | `0.010` | Live block header, EIP-1559 gas oracle, tx confirmation status & spot prices |
+| `/evm/balance` · `/evm/nonce` · `/dex/quote` | `0.015` | Native balance, next nonce & live DEX liquidity/volume pair quotes |
+| `/evm/token-balance` · `/evm/tx` · `/evm/receipt` · `/evm/token-info` · `/evm/contract` · `/evm/decode` | `0.015`–`0.020` | ERC-20 balances, decoded transactions, receipts, Sourcify ABI & calldata decoding |
+| `/evm/portfolio` | `0.025` | Native balance + nonce + up to 10 ERC-20 balances in a single call |
 
 ## License
 
