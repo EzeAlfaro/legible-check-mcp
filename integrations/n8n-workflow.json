@@ -1,0 +1,61 @@
+{
+  "name": "Legible Check — AI Scraper, Llama-3.3-70B & SafeSwap Workflow",
+  "nodes": [
+    {
+      "parameters": {},
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [240, 300]
+    },
+    {
+      "parameters": {
+        "url": "https://legible-check.ezealfa.workers.dev/r/https://example.com",
+        "options": {}
+      },
+      "name": "Read URL as Markdown",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [460, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://legible-check.ezealfa.workers.dev/v1/chat/completions",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "Authorization", "value": "Bearer lgb_live_YOUR_API_KEY" },
+            { "name": "Content-Type", "value": "application/json" }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\"model\":\"llama-3.3-70b\",\"messages\":[{\"role\":\"user\",\"content\":\"Summarize this page in 3 bullet points: \" + $json.data}]}",
+        "options": {}
+      },
+      "name": "Summarize with Llama-3.3-70B",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [700, 300]
+    },
+    {
+      "parameters": {
+        "url": "https://legible-check.ezealfa.workers.dev/swap/quote?chain=base&srcToken=USDC&destToken=WETH&amount=10000000",
+        "options": {}
+      },
+      "name": "Get Pre-Audited SafeSwap Quote (Free)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [700, 480]
+    }
+  ],
+  "connections": {
+    "Manual Trigger": {
+      "main": [[{ "node": "Read URL as Markdown", "type": "main", "index": 0 }, { "node": "Get Pre-Audited SafeSwap Quote (Free)", "type": "main", "index": 0 }]]
+    },
+    "Read URL as Markdown": {
+      "main": [[{ "node": "Summarize with Llama-3.3-70B", "type": "main", "index": 0 }]]
+    }
+  }
+}
