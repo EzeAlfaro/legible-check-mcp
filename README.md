@@ -73,10 +73,11 @@ No account or API key required:
 | `/enrich/domain` | `0.020` | Domain DNS, TLS, security headers, tech hints & `robots.txt`/`llms.txt` inspection |
 | `/enrich/github-repo` | `0.020` | GitHub repository stars, forks, license, release cadence & activity health |
 
-### Free Pre-Audited DEX Aggregator Router (`safe_swap_quote` — Zero x402 Header Needed)
+### Free Pre-Audited DEX Router & Zero-Fee Base Token Launchpad (Zero x402 Header Needed)
 | Tool / Route | Price | Description |
 |---|---|---|
 | `safe_swap_quote` (`GET /swap/quote`, UI at `/swap`) | **FREE** (`50 bps` DEX router fee) | Audits ERC-20 contract powers (`proxy`, `mint`, `pause`, liquidity) and builds non-custodial swap calldata via AugustusV6 / Li.Fi (Base, Arbitrum, Polygon) & Jupiter Metis (Solana) |
+| `build_base_token_launch` (`POST /launch/tx`, UI at `/launch`) | **FREE** (`$0` launch fee, `80/20` LP fee split) | Builds non-custodial Base Mainnet `Clanker_v4` ERC-20 + Uniswap V4 WETH pool deploy calldata (`~$27.6k` starting MCap, 2s anti-snipe decay, 80% creator LP trading fees) |
 
 ### Quantitative Verdicts, DeFi, Macro Odds & Multi-Chain EVM (`base`, `polygon`, `arbitrum`, `celo`)
 | Tool / Route | Price (USD) | Description |
